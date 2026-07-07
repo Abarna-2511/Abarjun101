@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>For You</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#150810;
+    --wine:#2b0f1a;
+    --wine-deep:#1c0a12;
+    --rose:#d88c9a;
+    --rose-dim:#a9636f;
+    --gold:#e8c07d;
+    --gold-dim:#b8925a;
+    --ivory:#f7e8e0;
+    --ivory-dim:#d9c3ba;
+    --serif: 'Cormorant Garamond', serif;
+    --sans: 'Jost', sans-serif;
+  }
+
+  *{margin:0;padding:0;box-sizing:border-box;}
+
+  html{scroll-behavior:smooth;}
+
+  body{
+    background:var(--wine);
+    color:var(--ivory);
+    font-family:var(--sans);
+    overflow-x:hidden;
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    *{animation-duration:0.01ms !important; animation-iteration-count:1 !important; transition-duration:0.01ms !important;}
+  }
+
+  /* ---------- ambient background: drifting embers ---------- */
+  .embers{
+    position:fixed; inset:0; pointer-events:none; z-index:0; overflow:hidden;
+  }
+  .ember{
+    position:absolute;
+    bottom:-10px;
+    width:3px; height:3px;
+    border-radius:50%;
+    background:var(--gold);
+    opacity:0.5;
+    animation:rise linear infinite;
+  }
+  @keyframes rise{
+    0%{ transform:translateY(0) translateX(0); opacity:0; }
+    10%{ opacity:0.6; }
+    90%{ opacity:0.3; }
+    100%{ transform:translateY(-110vh) translateX(20px); opacity:0; }
+  }
+
+  section{
+    position:relative;
+    z-index:1;
+    min-height:100vh;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    padding:6vh 6vw;
+    text-align:center;
+  }
+
+  /* ---------- HERO ---------- */
+  .hero-eyebrow{
+    font-family:var(--sans);
+    letter-spacing:0.35em;
+    text-transform:uppercase;
+    font-size:0.7rem;
+    color:var(--gold-dim);
+    margin-bottom:1.8rem;
+  }
+  .hero-title{
+    font-family:var(--serif);
+    font-weight:500;
+    font-style:italic;
+    font-size:clamp(2.8rem, 8vw, 6.5rem);
+    line-height:1.05;
+    color:var(--ivory);
+    max-width:16ch;
+  }
+  .hero-title em{
+    color:var(--rose);
+    font-style:italic;
+  }
+  .hero-sub{
+    margin-top:1.6rem;
+    font-family:var(--serif);
+    font-size:1.25rem;
+    color:var(--ivory-dim);
+    max-width:32ch;
+  }
+  .scroll-hint{
+    position:absolute;
+    bottom:2.5rem;
+    font-size:0.68rem;
+    letter-spacing:0.3em;
+    text-transform:uppercase;
+    color:var(--gold-dim);
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    gap:0.6rem;
+  }
+  .scroll-hint::after{
+    content:'';
+    width:1px; height:32px;
+    background:linear-gradient(var(--gold-dim), transparent);
+    animation:pulse-line 2s ease-in-out infinite;
+  }
+  @keyframes pulse-line{
+    0%,100%{opacity:0.3;} 50%{opacity:1;}
+  }
+
+  /* ---------- REASONS LEDGER ---------- */
+  .ledger{
+    align-items:stretch;
+    justify-content:flex-start;
+    padding-top:12vh;
+  }
+  .section-label{
+    font-size:0.7rem;
+    letter-spacing:0.35em;
+    text-transform:uppercase;
+    color:var(--gold-dim);
+    margin-bottom:0.8rem;
+  }
+  .section-title{
+    font-family:var(--serif);
+    font-style:italic;
+    font-weight:500;
+    font-size:clamp(2rem, 5vw, 3rem);
+    margin-bottom:4rem;
+    color:var(--ivory);
+  }
+  .ledger-list{
+    list-style:none;
+    max-width:640px;
+    width:100%;
+    margin:0 auto;
+    text-align:left;
+  }
+  .ledger-list li{
+    display:flex;
+    gap:1.5rem;
+    align-items:baseline;
+    padding:1.4rem 0;
+    border-bottom:1px solid rgba(232,192,125,0.15);
+    font-family:var(--serif);
+    font-size:1.35rem;
+    color:var(--ivory-dim);
+    opacity:0;
+    transform:translateY(16px);
+    transition:opacity 0.7s ease, transform 0.7s ease;
+  }
+  .ledger-list li.visible{
+    opacity:1;
+    transform:translateY(0);
+  }
+  .ledger-list li span.num{
+    font-family:var(--sans);
+    font-size:0.75rem;
+    color:var(--gold-dim);
+    letter-spacing:0.1em;
+    flex-shrink:0;
+    padding-top:0.3rem;
+  }
+
+  /* ---------- TIMELINE ---------- */
+  .timeline-wrap{
+    max-width:720px;
+    width:100%;
+    margin:0 auto;
+    text-align:left;
+  }
+  .timeline{
+    position:relative;
+    padding-left:2rem;
+    border-left:1px solid rgba(232,192,125,0.25);
+  }
+  .tl-item{
+    position:relative;
+    padding-bottom:3.2rem;
+  }
+  .tl-item:last-child{padding-bottom:0;}
+  .tl-item::before{
+    content:'';
+    position:absolute;
+    left:-2.42rem;
+    top:0.35rem;
+    width:9px; height:9px;
+    border-radius:50%;
+    background:var(--gold);
+    box-shadow:0 0 0 4px var(--wine), 0 0 12px rgba(232,192,125,0.6);
+  }
+  .tl-date{
+    font-size:0.72rem;
+    letter-spacing:0.2em;
+    text-transform:uppercase;
+    color:var(--rose);
+    margin-bottom:0.4rem;
+  }
+  .tl-title{
+    font-family:var(--serif);
+    font-style:italic;
+    font-size:1.7rem;
+    color:var(--ivory);
+    margin-bottom:0.4rem;
+  }
+  .tl-text{
+    font-size:0.95rem;
+    color:var(--ivory-dim);
+    line-height:1.6;
+    max-width:48ch;
+  }
+
+  /* ---------- ENVELOPE / LETTER ---------- */
+  .letter-section{
+    background:radial-gradient(ellipse at 50% 30%, var(--wine-deep) 0%, var(--ink) 75%);
+  }
+  .envelope-stage{
+    perspective:1400px;
+    width:min(340px, 80vw);
+    aspect-ratio:3/2;
+    cursor:pointer;
+    position:relative;
+  }
+  .envelope-stage.opened{cursor:default;}
+
+  .envelope-body{
+    position:absolute; inset:0;
+    background:linear-gradient(135deg, #3a1523, #24101a);
+    border:1px solid rgba(232,192,125,0.35);
+    border-radius:6px;
+    box-shadow:0 20px 50px rgba(0,0,0,0.5);
+    overflow:hidden;
+  }
+  .envelope-body::before,
+  .envelope-body::after{
+    content:'';
+    position:absolute;
+    top:0; width:50%; height:100%;
+    background:linear-gradient(180deg, rgba(255,255,255,0.03), transparent);
+  }
+
+  .flap{
+    position:absolute;
+    top:0; left:0; width:100%; height:100%;
+    clip-path:polygon(0 0, 100% 0, 50% 55%);
+    background:linear-gradient(160deg, #4a1c2c, #2b0f1a);
+    transform-origin:top center;
+    transform-style:preserve-3d;
+    transition:transform 1s cubic-bezier(.6,.1,.3,1);
+    z-index:5;
+    border-bottom:1px solid rgba(232,192,125,0.25);
+  }
+  .envelope-stage.opened .flap{
+    transform:rotateX(180deg);
+    z-index:1;
+  }
+
+  .seal{
+    position:absolute;
+    top:38%; left:50%;
+    transform:translate(-50%,-50%);
+    width:52px; height:52px;
+    border-radius:50%;
+    background:radial-gradient(circle at 35% 30%, #c0455a, #7a1f30 70%);
+    box-shadow:0 3px 10px rgba(0,0,0,0.5), inset 0 0 0 2px rgba(0,0,0,0.15);
+    display:flex; align-items:center; justify-content:center;
+    font-family:var(--serif);
+    font-style:italic;
+    font-size:1.3rem;
+    color:rgba(255,255,255,0.85);
+    z-index:6;
+    transition:opacity 0.4s ease, transform 0.4s ease;
+  }
+  .envelope-stage.opened .seal{
+    opacity:0;
+    transform:translate(-50%,-50%) scale(0.4);
+    pointer-events:none;
+  }
+
+  .letter-paper{
+    position:absolute;
+    left:6%;
+    width:88%;
+    bottom:6%;
+    height:78%;
+    background:#f7ece2;
+    color:#2b0f1a;
+    border-radius:3px;
+    box-shadow:0 10px 30px rgba(0,0,0,0.35);
+    transform:translateY(6%);
+    transition:transform 1.1s cubic-bezier(.2,.8,.2,1) 0.15s;
+    z-index:3;
+    padding:0;
+  }
+  .envelope-stage.opened .letter-paper{
+    transform:translateY(-58%);
+  }
+
+  .envelope-hint{
+    margin-top:1.6rem;
+    font-size:0.7rem;
+    letter-spacing:0.25em;
+    text-transform:uppercase;
+    color:var(--gold-dim);
+  }
+
+  .full-letter{
+    max-width:560px;
+    margin-top:3.5rem;
+    background:#f7ece2;
+    color:#2b0f1a;
+    border-radius:4px;
+    padding:3rem 2.6rem;
+    box-shadow:0 25px 60px rgba(0,0,0,0.45);
+    font-family:var(--serif);
+    text-align:left;
+    opacity:0;
+    max-height:0;
+    overflow:hidden;
+    transition:opacity 0.8s ease 0.5s, max-height 1.1s ease 0.4s, margin 0.8s ease 0.4s, padding 0.8s ease 0.4s;
+  }
+  .full-letter.show{
+    opacity:1;
+    max-height:800px;
+  }
+  .full-letter .salutation{
+    font-style:italic;
+    font-size:1.5rem;
+    margin-bottom:1.3rem;
+  }
+  .full-letter p{
+    font-size:1.15rem;
+    line-height:1.75;
+    margin-bottom:1.1rem;
+    color:#3a1a22;
+  }
+  .full-letter .sign-off{
+    margin-top:1.6rem;
+    font-style:italic;
+    font-size:1.3rem;
+  }
+
+  /* ---------- FOOTER ---------- */
+  .footer{
+    min-height:40vh;
+    gap:0.6rem;
+  }
+  .footer-mark{
+    width:38px; height:1px;
+    background:var(--gold-dim);
+    margin-bottom:1.4rem;
+  }
+  .footer-text{
+    font-family:var(--serif);
+    font-style:italic;
+    font-size:1.2rem;
+    color:var(--ivory-dim);
+  }
+  .footer-date{
+    font-size:0.68rem;
+    letter-spacing:0.25em;
+    text-transform:uppercase;
+    color:var(--gold-dim);
+    margin-top:0.6rem;
+  }
+
+  :focus-visible{
+    outline:2px solid var(--gold);
+    outline-offset:3px;
+  }
+</style>
+</head>
+<body>
+
+<div class="embers" id="embers"></div>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-eyebrow">a small, unfinished thing</div>
+  <h1 class="hero-title">For <em>ARJUN</em>,<br>whenever you find this.</h1>
+  <p class="hero-sub">There's a letter for you Don't get excited Just for fun </p>
+  <div class="scroll-hint">scroll</div>
+</section>
+
+<!-- REASONS LEDGER -->
+<section class="ledger">
+  <div class="section-label">Excited One</div>
+  <h2 class="section-title">Reasons</h2>
+  <ul class="ledger-list" id="ledgerList">
+    <li><span class="num">01</span><span>Do you like it when I play with your hair?</span></li>
+    <li><span class="num">02</span><span>When do you feel most fulfilled?</span></li>
+    <li><span class="num">03</span><span>What’s your biggest fear, and do you think you could face it?</span></li>
+    <li><span class="num">04</span><span>What do you love most about our relationship?</span></li>
+    <li><span class="num">05</span><span>What did you like most about me when we first met?</span></li>
+  </ul>
+</section>
+
+<!-- TIMELINE -->
+<section class="ledger">
+  <div class="section-label">exhibit two</div>
+  <h2 class="section-title">A short, incomplete history</h2>
+  <div class="timeline-wrap">
+    <div class="timeline">
+      <div class="tl-item">
+        <div class="tl-date">20.10.2022</div>
+        <div class="tl-title">First time I have hold your hands</div>
+        <div class="tl-text">I still thinks why I have hold your hands on that day.It was a happy moment I still remember that day </div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-date">24.11.2022</div>
+        <div class="tl-title">You have proposed me </div>
+        <div class="tl-text">I don't have any words to share about it but that was a special day now for me.The day I was so panic and something feeling different</div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-date">07.07.2026</div>
+        <div class="tl-title">Now</div>
+        <div class="tl-text">It is almost 3.5 years Most of the day I have felt so happy and sometimes you are the reason for my happiness I think this relationship becomes forever</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- LETTER -->
+<section class="letter-section">
+  <div class="section-label">exhibit three</div>
+  <h2 class="section-title">The letter</h2>
+
+  <div class="envelope-stage" id="envelopeStage" role="button" tabindex="0" aria-label="Open the letter">
+    <div class="letter-paper"></div>
+    <div class="envelope-body"></div>
+    <div class="flap"></div>
+    <div class="seal">Aa101</div>
+  </div>
+  <div class="envelope-hint" id="envelopeHint">click the seal to open</div>
+
+  <div class="full-letter" id="fullLetter">
+    <div class="salutation">Thangooooo,</div>
+    <p>Hi, Thangooo letter eluthanum nu thonala summa bore addikuthunu panen but ithum oru mari nala dhan iruku </p>
+    <p>Ipo la nee romba ice vaikura nee solratha na alaga iruken nu feel panren na enanu thrla Nee solrathum unmai nu apo apo thonuthu yen nu thrla and 1 important thing Enake theriyama ena capture panrathu enaku romba pudichiruku thangoooo luv u always</p>
+    <p>Intha relationship la mostly enala dhan sanda varum but iruthalum neee dhan atha handle pananum.Ena analum vitura kudatha. Nee vita mata but iruthalum summa solren Luuuuuuuvvvvvvvvvvvvvvvv youuuuuuuuuuuuuuuuuuuuuuuuuu</p>
+    <div class="sign-off">Always,<br>Abarjun</div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<section class="footer">
+  <div class="footer-mark"></div>
+  <div class="footer-text">made for you, by me</div>
+  <div class="footer-date" id="todayDate"></div>
+</section>
+
+<script>
+  // ambient embers
+  const emberField = document.getElementById('embers');
+  const EMBER_COUNT = 22;
+  for(let i=0;i<EMBER_COUNT;i++){
+    const e = document.createElement('div');
+    e.className = 'ember';
+    e.style.left = Math.random()*100 + 'vw';
+    e.style.animationDuration = (8 + Math.random()*10) + 's';
+    e.style.animationDelay = (Math.random()*10) + 's';
+    e.style.width = e.style.height = (2 + Math.random()*2) + 'px';
+    emberField.appendChild(e);
+  }
+
+  // reveal ledger items on scroll
+  const items = document.querySelectorAll('.ledger-list li');
+  const io = new IntersectionObserver((entries)=>{
+    entries.forEach((entry, i)=>{
+      if(entry.isIntersecting){
+        setTimeout(()=> entry.target.classList.add('visible'), i*90);
+        io.unobserve(entry.target);
+      }
+    });
+  }, {threshold:0.3});
+  items.forEach(li=>io.observe(li));
+
+  // envelope open interaction
+  const stage = document.getElementById('envelopeStage');
+  const hint = document.getElementById('envelopeHint');
+  const fullLetter = document.getElementById('fullLetter');
+  let opened = false;
+
+  function openEnvelope(){
+    if(opened) return;
+    opened = true;
+    stage.classList.add('opened');
+    hint.style.opacity = '0';
+    setTimeout(()=>{
+      fullLetter.classList.add('show');
+      fullLetter.scrollIntoView({behavior:'smooth', block:'center'});
+    }, 650);
+  }
+
+  stage.addEventListener('click', openEnvelope);
+  stage.addEventListener('keydown', (e)=>{
+    if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); openEnvelope(); }
+  });
+
+  // today's date, softly
+  const today = new Date();
+  document.getElementById('todayDate').textContent =
+    today.toLocaleDateString('en-US', {year:'numeric', month:'long', day:'numeric'});
+</script>
+
+</body>
+</html>
